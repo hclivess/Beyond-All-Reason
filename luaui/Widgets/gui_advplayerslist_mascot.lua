@@ -442,6 +442,7 @@ function updatePosition(force)
 	elseif WG.advplayerlist_api ~= nil then
 		p1, p2, p3, p4, p5 = WG.advplayerlist_api.GetPosition()
 	else
+		local vsx, vsy = Spring.GetViewGeometry()
 		local scale = (vsy / 880) * (1 + (Spring.GetConfigFloat("ui_scale", 1) - 1) / 1.25)
 		fallbackPos[1] = 0
 		fallbackPos[2] = vsx - (220 * scale)
@@ -680,7 +681,8 @@ function widget:DrawScreen()
 	glPushMatrix()
 	glTranslate(0, bob, 0)
 	glRotate(rot, 0, 0, 1)
-	local dl = drawlist[activeDrawSlot]
+	-- The emote list can be cleared mid-emote (mascot switch, resize)
+	local dl = drawlist[activeDrawSlot] or drawlist[DRAW_NORMAL]
 	if dl then
 		glCallList(dl)
 	end
