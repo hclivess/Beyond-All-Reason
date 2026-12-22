@@ -37,6 +37,9 @@ OPTIONS.defaults = { -- merged into every mascot by loadOption(); per-mascot ove
 	yOffset = -58 / 5,
 	head_xOffset = 0,
 	head_yOffset = 0,
+	hat_xOffset = 0, -- santahat offset from the head's centre, as a fraction of imageSize (right = +)
+	hat_yOffset = 0, -- same, vertical (up = +)
+	hat_scale = 1, -- santahat size relative to imageSize
 	blinkDuration = 0.12,
 	blinkTimeout = 6,
 	soundInterval = 20, -- seconds between ambient sound playbacks
@@ -345,15 +348,19 @@ end
 -- Shared head-quad helper used by createList and createEmoteList.
 -- Records GL calls into the currently-open display list. w/h are the aspect-corrected
 -- quad dimensions; size still drives the head offset and the vertical nudge. The santahat
--- overlay (xmas only) shares the head's rect so it stays glued to the head footprint.
+-- overlay (xmas only) is a square anchored to the head's centre; hat_xOffset, hat_yOffset and
+-- hat_scale fit it to heads that aren't placed like the cats'.
 local function headQuad(w, h, size, texturePath, opt)
 	gl.Color(1, 1, 1, 1)
 	gl.Texture(texturePath)
 	glTranslate(opt.head_xOffset * size, opt.head_yOffset * size, 0)
 	DrawRect(-(w / 2), -(h / 2) + (size / 14), (w / 2), (h / 2) + (size / 14))
 	if drawSantahat and opt.santahat then
+		local halfSize = size * opt.hat_scale / 2
+		local hatX = opt.hat_xOffset * size
+		local hatY = opt.hat_yOffset * size + (size / 14)
 		gl.Texture(opt.santahat)
-		DrawRect(-(w / 2), -(h / 2) + (size / 14), (w / 2), (h / 2) + (size / 14))
+		DrawRect(hatX - halfSize, hatY - halfSize, hatX + halfSize, hatY + halfSize)
 	end
 	gl.Texture(false)
 end
